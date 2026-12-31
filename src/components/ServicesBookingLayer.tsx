@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useTransform, type MotionValue } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useInView } from 'framer-motion'
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { CircularCarousel } from './CircularCarousel'
 import { BOOKING_SERVICES, type ServiceOption } from '../data/bookingData'
@@ -8,8 +8,6 @@ import { BK_EASE } from '../styles/designSystem'
 export type ServiceItem = ServiceOption
 
 interface ServicesBookingLayerProps {
-  /** Smoothed 0..1 progress across the sticky About -> Services scene */
-  progress: MotionValue<number>
   /** Opens booking action (optionally pre-selecting a service) */
   onBookService?: (serviceName?: string) => void
 }
@@ -17,11 +15,14 @@ interface ServicesBookingLayerProps {
 const SERVICE_ITEMS: ServiceItem[] = BOOKING_SERVICES
 
 export function ServicesBookingLayer({
-  progress,
   onBookService,
 }: ServicesBookingLayerProps) {
-  const [mountCarousel, setMountCarousel] = useState(false)
-  const [selectedService, setSelectedService] = useState<ServiceItem | null>(null)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const isInView = useInView(sectionRef, { once: true, amount: 0.12 })
+
+  const [selectedService, setSelectedService] = useState<ServiceItem | null>(
+    null,
+  )
   const [focusRequest, setFocusRequest] = useState<{
     index: number
     tick: number
@@ -39,20 +40,7 @@ export function ServicesBookingLayer({
     setFocusRequest({ index: nextIdx, tick: Date.now() })
   }
 
-  // Mount the 3D CircularCarousel right as the section reveals so its "rise" intro plays live in front of the user
-  useEffect(() => {
-    const unsubscribe = progress.on('change', (v) => {
-      if (v >= 0.56) {
-        setMountCarousel(true)
-      }
-      if (v < 0.52) {
-        setSelectedService(null)
-      }
-    })
-    return unsubscribe
-  }, [progress])
-
-  // Close inline left panel with Escape key
+  // Close inline panel with Escape key
   useEffect(() => {
     if (!selectedService) return
     const onKeyDown = (e: KeyboardEvent) => {
@@ -62,48 +50,21 @@ export function ServicesBookingLayer({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [selectedService])
 
-  // Entire layer reveals in place right as Sobre Nosotros departs (0.58 -> 0.74)
-  const layerOpacity = useTransform(progress, [0.58, 0.74], [0, 1])
-  const layerPointerEvents = useTransform(progress, (v) =>
-    v >= 0.64 ? 'auto' : 'none',
-  )
-
-  // "SACAR TURNO" uppercase bold BK green title — masked rise + gentle scale settle
-  const titleY = useTransform(progress, [0.6, 0.76], ['105%', '0%'])
-  const titleOp = useTransform(progress, [0.6, 0.74], [0, 1])
-  const titleScale = useTransform(progress, [0.6, 0.76], [0.95, 1])
-
-  // Accent divider + "Nuestros servicios" subtitle
-  const dividerScaleX = useTransform(progress, [0.64, 0.79], [0, 1])
-  const subOp = useTransform(progress, [0.65, 0.8], [0, 1])
-  const subY = useTransform(progress, [0.65, 0.8], [16, 0])
-
-  // 3D Carousel & bottom CTA container entrance
-  const carouselOp = useTransform(progress, [0.67, 0.82], [0, 1])
-  const carouselY = useTransform(progress, [0.67, 0.82], [30, 0])
-  const carouselScale = useTransform(progress, [0.67, 0.82], [0.96, 1])
-
-  const ctaOp = useTransform(progress, [0.7, 0.84], [0, 1])
-  const ctaY = useTransform(progress, [0.7, 0.84], [18, 0])
-
   return (
-    <motion.div
-      style={{
-        opacity: layerOpacity,
-        pointerEvents: layerPointerEvents,
-      }}
-      className="absolute inset-0 z-20 flex flex-col items-center justify-center pt-[74px] sm:pt-[90px] pb-4 sm:pb-6 px-3 sm:px-6 overflow-hidden"
+    <section
+      id="turnos"
+      ref={sectionRef}
+      className="relative w-full min-h-[86dvh] bg-bk-black text-bk-white flex flex-col items-center justify-center py-16 sm:py-20 lg:py-24 px-3 sm:px-6 overflow-hidden scroll-mt-[68px] sm:scroll-mt-[84px]"
       aria-label="Sacar turno — Nuestros servicios"
     >
       {/* Centered Bold Uppercase BK Green Header */}
-      <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center mb-1.5 sm:mb-3 shrink-0">
+      <div className="w-full max-w-4xl mx-auto flex flex-col items-center text-center mb-3 sm:mb-5 shrink-0">
         <div className="overflow-hidden pb-0.5">
           <motion.h2
-            style={{
-              y: titleY,
-              opacity: titleOp,
-              scale: titleScale,
-            }}
+            initial={{ y: '105%', opacity: 0, scale: 0.96 }}
+            whileInView={{ y: '0%', opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.8, ease: BK_EASE }}
             className="font-sans font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-2xl sm:text-4xl md:text-[2.85rem] lg:text-[3.35rem] leading-[1.06] text-[#5C804A] will-change-transform"
           >
             SACAR TURNO
@@ -111,16 +72,19 @@ export function ServicesBookingLayer({
         </div>
 
         <motion.div
-          style={{ scaleX: dividerScaleX }}
-          className="mt-2 mb-2 w-12 sm:w-14 h-[1.5px] bg-gradient-to-r from-transparent via-[#5C804A] to-transparent origin-center"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, delay: 0.1, ease: BK_EASE }}
+          className="mt-2.5 mb-2.5 w-12 sm:w-14 h-[1.5px] bg-gradient-to-r from-transparent via-[#5C804A] to-transparent origin-center"
           aria-hidden="true"
         />
 
         <motion.p
-          style={{
-            opacity: subOp,
-            y: subY,
-          }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.7, delay: 0.14, ease: BK_EASE }}
           className="bk-eyebrow text-[10px] sm:text-xs tracking-[0.26em] sm:tracking-[0.3em] text-white/80"
         >
           Nuestros servicios
@@ -129,18 +93,17 @@ export function ServicesBookingLayer({
 
       {/* Stage: Live 3D Carousel stays visible on BOTH Desktop (shifts left) and Mobile (compacts neatly on top while details + prev/next arrows sit directly below) */}
       <motion.div
-        style={{
-          opacity: carouselOp,
-          y: carouselY,
-          scale: carouselScale,
-        }}
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.85, delay: 0.12, ease: BK_EASE }}
         className={`relative w-full max-w-[1440px] flex flex-col lg:flex-row items-center justify-center will-change-transform ${
           selectedService
             ? 'h-auto lg:h-[430px] gap-2 lg:gap-0'
-            : 'h-[min(48dvh,340px)] sm:h-[400px] md:h-[430px]'
+            : 'h-[min(48dvh,350px)] sm:h-[400px] md:h-[430px]'
         }`}
       >
-        {/* Live 3D Cylinder Carousel — stays visible & interactive while panel is open on Mobile AND Desktop! */}
+        {/* Live 3D Cylinder Carousel — mounts once in view so its "rise" intro plays live */}
         <motion.div
           layout
           transition={{ duration: 0.48, ease: BK_EASE }}
@@ -150,7 +113,7 @@ export function ServicesBookingLayer({
               : 'flex-1 h-full'
           }`}
         >
-          {mountCarousel && (
+          {isInView && (
             <CircularCarousel
               items={SERVICE_ITEMS}
               initialIndex={1}
@@ -183,7 +146,6 @@ export function ServicesBookingLayer({
               innerShade={0.48}
               cornerRadius={14}
               onChange={(idx) => {
-                // Keep open detail panel synced live when dragging the carousel
                 setSelectedService((prev) => (prev ? SERVICE_ITEMS[idx] : null))
               }}
               onItemClick={(item, idx) => {
@@ -395,11 +357,11 @@ export function ServicesBookingLayer({
 
       {/* Bottom "Agendar turno" CTA — hidden on mobile when a service is expanded so the inline panel gets clean room */}
       <motion.div
-        style={{
-          opacity: ctaOp,
-          y: ctaY,
-        }}
-        className={`mt-2 sm:mt-3 flex flex-col items-center gap-2 sm:gap-3 shrink-0 ${
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.7, delay: 0.2, ease: BK_EASE }}
+        className={`mt-4 sm:mt-5 flex flex-col items-center gap-3 shrink-0 ${
           selectedService ? 'hidden lg:flex' : 'flex'
         }`}
       >
@@ -440,7 +402,9 @@ export function ServicesBookingLayer({
         <button
           type="button"
           onClick={() => {
-            document.getElementById('barberos')?.scrollIntoView({ behavior: 'smooth' })
+            document
+              .getElementById('barberos')
+              ?.scrollIntoView({ behavior: 'smooth' })
           }}
           className="group inline-flex flex-col items-center gap-1 pt-1 text-white/55 hover:text-white transition-colors cursor-pointer"
         >
@@ -456,6 +420,6 @@ export function ServicesBookingLayer({
           </motion.span>
         </button>
       </motion.div>
-    </motion.div>
+    </section>
   )
 }
