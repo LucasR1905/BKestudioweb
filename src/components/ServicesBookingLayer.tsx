@@ -18,7 +18,7 @@ export function ServicesBookingLayer({
   onBookService,
 }: ServicesBookingLayerProps) {
   const sectionRef = useRef<HTMLElement | null>(null)
-  const isInView = useInView(sectionRef, { once: true, amount: 0.12 })
+  const isInView = useInView(sectionRef, { once: true, amount: 'some' })
 
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(
     null,
@@ -62,8 +62,7 @@ export function ServicesBookingLayer({
         <div className="overflow-hidden pb-0.5">
           <motion.h2
             initial={{ y: '105%', opacity: 0, scale: 0.96 }}
-            whileInView={{ y: '0%', opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
+            animate={isInView ? { y: '0%', opacity: 1, scale: 1 } : undefined}
             transition={{ duration: 0.8, ease: BK_EASE }}
             className="font-sans font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-2xl sm:text-4xl md:text-[2.85rem] lg:text-[3.35rem] leading-[1.06] text-[#5C804A] will-change-transform"
           >
@@ -73,8 +72,7 @@ export function ServicesBookingLayer({
 
         <motion.div
           initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, amount: 0.25 }}
+          animate={isInView ? { scaleX: 1 } : undefined}
           transition={{ duration: 0.75, delay: 0.1, ease: BK_EASE }}
           className="mt-2.5 mb-2.5 w-12 sm:w-14 h-[1.5px] bg-gradient-to-r from-transparent via-[#5C804A] to-transparent origin-center"
           aria-hidden="true"
@@ -82,8 +80,7 @@ export function ServicesBookingLayer({
 
         <motion.p
           initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
+          animate={isInView ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 0.7, delay: 0.14, ease: BK_EASE }}
           className="bk-eyebrow text-[10px] sm:text-xs tracking-[0.26em] sm:tracking-[0.3em] text-white/80"
         >
@@ -94,8 +91,7 @@ export function ServicesBookingLayer({
       {/* Stage: Live 3D Carousel stays visible on BOTH Desktop (shifts left) and Mobile (compacts neatly on top while details + prev/next arrows sit directly below) */}
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.97 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: 0.15 }}
+        animate={isInView ? { opacity: 1, y: 0, scale: 1 } : undefined}
         transition={{ duration: 0.85, delay: 0.12, ease: BK_EASE }}
         className={`relative w-full max-w-[1440px] flex flex-col lg:flex-row items-center justify-center will-change-transform ${
           selectedService
@@ -358,8 +354,7 @@ export function ServicesBookingLayer({
       {/* Bottom "Agendar turno" CTA — hidden on mobile when a service is expanded so the inline panel gets clean room */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
+        animate={isInView ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.7, delay: 0.2, ease: BK_EASE }}
         className={`mt-4 sm:mt-5 flex flex-col items-center gap-3 shrink-0 ${
           selectedService ? 'hidden lg:flex' : 'flex'

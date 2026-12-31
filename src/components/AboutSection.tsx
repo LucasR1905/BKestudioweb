@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useInView } from 'framer-motion'
 import { BK_EASE } from '../styles/designSystem'
 import { ServicesBookingLayer } from './ServicesBookingLayer'
 
@@ -19,6 +20,9 @@ const TITLE_LINES = [
 ] as const
 
 export function AboutSection({ onBookService }: AboutSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const inView = useInView(sectionRef, { once: true, amount: 'some' })
+
   return (
     <>
       {/* ================================================================
@@ -26,6 +30,7 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
          ================================================================ */}
       <section
         id="nosotros"
+        ref={sectionRef}
         className="relative w-full bg-bk-black text-bk-white py-20 sm:py-28 lg:py-36 overflow-hidden scroll-mt-[68px] sm:scroll-mt-[84px]"
         aria-label="Sobre Nosotros"
       >
@@ -39,14 +44,17 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
                 scale: 0.95,
                 clipPath: 'inset(10% 0% 10% 0% round 16px)',
               }}
-              whileInView={{
-                opacity: 1,
-                x: 0,
-                scale: 1,
-                clipPath: 'inset(0% 0% 0% 0% round 16px)',
-              }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.9, ease: BK_EASE }}
+              animate={
+                inView
+                  ? {
+                      opacity: 1,
+                      x: 0,
+                      scale: 1,
+                      clipPath: 'inset(0% 0% 0% 0% round 16px)',
+                    }
+                  : undefined
+              }
+              transition={{ duration: 0.85, ease: BK_EASE }}
               className="lg:col-span-5 will-change-transform"
             >
               <div className="relative overflow-hidden rounded-2xl bg-[#0C1014] shadow-[0_28px_80px_rgba(0,0,0,0.75)] ring-1 ring-white/10 aspect-[16/10] sm:aspect-[4/3] lg:aspect-[4/5] max-w-[440px] lg:max-w-none mx-auto">
@@ -55,9 +63,8 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
                   alt="Equipo de barberos y clientes compartiendo un buen momento en BK Estudio"
                   draggable={false}
                   initial={{ scale: 1.09 }}
-                  whileInView={{ scale: 1.01 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 1.15, ease: BK_EASE }}
+                  animate={inView ? { scale: 1.01 } : undefined}
+                  transition={{ duration: 1.1, ease: BK_EASE }}
                   className="w-full h-full object-cover object-[50%_26%] lg:object-center will-change-transform"
                 />
                 <div
@@ -72,16 +79,14 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
               <div className="inline-flex items-center gap-3 mb-4 sm:mb-5">
                 <motion.span
                   initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  animate={inView ? { scaleX: 1 } : undefined}
                   transition={{ duration: 0.7, ease: BK_EASE }}
                   className="w-8 sm:w-9 h-[1.5px] bg-[#5C7A4D] origin-left"
                   aria-hidden="true"
                 />
                 <motion.span
                   initial={{ opacity: 0, x: -12 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  animate={inView ? { opacity: 1, x: 0 } : undefined}
                   transition={{ duration: 0.65, delay: 0.06, ease: BK_EASE }}
                   className="bk-eyebrow text-[10px] sm:text-[11px] text-[#7FA06D]"
                 >
@@ -94,8 +99,7 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
                   <span key={line} className="block overflow-hidden pb-1">
                     <motion.span
                       initial={{ y: '105%', opacity: 0 }}
-                      whileInView={{ y: '0%', opacity: 1 }}
-                      viewport={{ once: true, amount: 0.25 }}
+                      animate={inView ? { y: '0%', opacity: 1 } : undefined}
                       transition={{
                         duration: 0.78,
                         delay: 0.08 + i * 0.08,
@@ -111,8 +115,11 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
 
               <motion.p
                 initial={{ opacity: 0, y: 18, filter: 'blur(4px)' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                viewport={{ once: true, amount: 0.25 }}
+                animate={
+                  inView
+                    ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                    : undefined
+                }
                 transition={{ duration: 0.75, delay: 0.22, ease: BK_EASE }}
                 className="bk-body text-sm sm:text-base lg:text-[17px] text-white/75 max-w-2xl will-change-transform"
               >
@@ -130,8 +137,7 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
               <div className="mt-7 sm:mt-9 pt-5 sm:pt-6 relative">
                 <motion.div
                   initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  animate={inView ? { scaleX: 1 } : undefined}
                   transition={{ duration: 0.75, delay: 0.28, ease: BK_EASE }}
                   className="absolute top-0 left-0 right-0 h-[1px] bg-white/14 origin-left"
                   aria-hidden="true"
@@ -141,8 +147,7 @@ export function AboutSection({ onBookService }: AboutSectionProps) {
                     <motion.div
                       key={pillar}
                       initial={{ opacity: 0, y: 12 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.25 }}
+                      animate={inView ? { opacity: 1, y: 0 } : undefined}
                       transition={{
                         duration: 0.55,
                         delay: 0.3 + i * 0.07,
