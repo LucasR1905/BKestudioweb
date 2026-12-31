@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   BK ESTUDIO — DESIGN SYSTEM TOKENS
+   ========================================================================== */
+@theme {
+  /* Brand & Surface Palette */
+  --color-bk-green: #2C3B24;
+  --color-bk-green-deep: #1F2B19;
+  --color-bk-green-soft: #384A2E;
+  --color-bk-green-muted: #55684A;
+
+  --color-bk-black: #060809;
+  --color-bk-ink: #0C1014;
+  --color-bk-ink-muted: #4A524C;
+
+  --color-bk-white: #FFFFFF;
+  --color-bk-ivory: #F5F6F2;
+  --color-bk-surface: #ECEEE8;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+
+  /* Radii */
+  --radius-bk-sm: 0.25rem;
+  --radius-bk-md: 1rem;
+  --radius-bk-lg: 1.5rem;
+  --radius-bk-pill: 9999px;
+
+  /* Spacing rhythm */
+  --spacing-section-y: clamp(5rem, 9vw, 8.5rem);
+  --spacing-container-x: clamp(1.25rem, 4vw, 3rem);
+
+  /* Elevation */
+  --shadow-bk-card: 0 24px 64px rgba(12, 16, 20, 0.12);
+  --shadow-bk-dark: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    background-color: var(--color-bk-green);
+    color: var(--color-bk-white);
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background-color: var(--color-bk-green);
+  }
+}
+
+/* Reusable Design System Typography & Layout Utilities */
+.bk-container {
+  width: 100%;
+  max-width: 80rem; /* 1280px */
+  margin-inline: auto;
+  padding-inline: var(--spacing-container-x);
+}
+
+.bk-section {
+  padding-block: var(--spacing-section-y);
+}
+
+.bk-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+.bk-heading-xl {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.bk-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.8;
+}
+
+/* Editorial nav underline sweep */
+.nav-link-line {
+  position: relative;
+}
+
+.nav-link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--color-bk-green);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-line:hover::after,
+.nav-link-line[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Subtle breathing halo around primary "Agendar turno" CTA border */
+@keyframes bk-cta-breathe {
+  0%, 100% {
+    box-shadow: 0 14px 36px rgba(12, 16, 20, 0.38), 0 0 0 0 rgba(255, 255, 255, 0.14);
+  }
+  50% {
+    box-shadow: 0 16px 42px rgba(12, 16, 20, 0.44), 0 0 0 6px rgba(255, 255, 255, 0);
+  }
+}
+
+.bk-cta-alive {
+  animation: bk-cta-breathe 3.8s ease-in-out infinite;
+}
+
+/* Subtle periodic specular sweep across primary luxury CTAs */
+@keyframes bk-shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  38%, 100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.bk-shimmer-beam {
+  animation: bk-shimmer-sweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Sleek minimalist dark scrollbar (no white track, no Windows arrows) */
+@supports not selector(::-webkit-scrollbar) {
+  .bk-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(127, 160, 109, 0.35) transparent;
+  }
+
+  .bk-scrollbar-light {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(44, 59, 36, 0.32) transparent;
+  }
+}
+
+.bk-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.bk-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bk-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  transition: background-color 0.25s ease;
+}
+
+.bk-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(127, 160, 109, 0.65);
+}
+
+.bk-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Matching subtle scrollbar for light ivory surfaces */
+.bk-scrollbar-light::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.bk-scrollbar-light::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bk-scrollbar-light::-webkit-scrollbar-thumb {
+  background-color: rgba(12, 16, 20, 0.2);
+  border-radius: 9999px;
+}
+
+.bk-scrollbar-light::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(44, 59, 36, 0.58);
+}
+
+.bk-scrollbar-light::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
